@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Between the Drift</title>
+  <link rel="stylesheet" href="css/style.css?v=84" />
+</head>
+<body>
+  <div id="game-root" aria-label="Between the Drift">
+    <canvas id="game-canvas" tabindex="0"></canvas>
+
+    <!-- Atmospheric Focus & Low-HP Vignette -->
+    <div id="vignette-overlay" aria-hidden="true"></div>
+
+    <!-- Subtle Painterly Ink Transition Curtain -->
+    <div id="transition-curtain" aria-hidden="true"></div>
+
+    <!-- Top-Left Minimalist Diegetic HUD (Shown during active play) -->
+    <header id="hud" class="hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="act-badge">
+          <span id="hud-act-roman">I</span>
+          <span id="hud-act-name">The Quiet Static</span>
+        </div>
+        <div class="focus-meter-wrap" title="Focus Breath (Hold Shift / E / K)">
+          <div class="focus-label">FOCUS</div>
+          <div class="focus-bar">
+            <div id="hud-focus-fill"></div>
+            <div id="hud-focus-glow"></div>
+          </div>
+        </div>
+        <div id="hud-lives" class="lives-wrap hidden" title="Lives remaining this Act">
+          <span class="life-pip"></span>
+          <span class="life-pip"></span>
+          <span class="life-pip"></span>
+        </div>
+        <div id="hud-boss-wrap" class="boss-wrap hidden">
+          <div class="boss-label">THE UNFINISHED</div>
+          <div class="boss-hp-bar">
+            <div id="hud-boss-hp-fill"></div>
+          </div>
+          <div id="hud-boss-seals" class="boss-seals"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="memory-pill" id="hud-memory-pill" title="Memories Gathered">
+          <span class="memory-dot"></span>
+          <span id="hud-memory-count">0 / 10</span>
+        </div>
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Mute / Unmute">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M19 5a9.5 9.5 0 0 1 0 14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Menu" title="Pause (Esc)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="8" y1="6" x2="8" y2="18"></line>
+            <line x1="16" y1="6" x2="16" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Floating Memory Whisper -->
+    <div id="memory-toast" class="hidden" aria-live="polite">
+      <div class="memory-toast-kicker">MEMORY RECOVERED</div>
+      <div id="memory-toast-title" class="memory-toast-title"></div>
+      <div id="memory-toast-text" class="memory-toast-text"></div>
+    </div>
+
+    <!-- Subtle Contextual Key Hint (bottom center, fades smoothly) -->
+    <div id="hint-pill" class="hidden"></div>
+
+    <!-- Interactive Tutorial Checklist Card (shown ONLY during Awakening tutorial) -->
+    <aside id="tutorial-card" class="hidden" aria-live="polite">
+      <div class="tut-kicker">LEARN THE DRIFT</div>
+      <div class="tut-steps">
+        <div id="tut-move" class="tut-step"><span class="tut-check"></span><span><strong>Move</strong> · <kbd>←</kbd><kbd>→</kbd></span></div>
+        <div id="tut-jump" class="tut-step"><span class="tut-check"></span><span><strong>Double Jump</strong> · <kbd>Space</kbd> ×2</span></div>
+        <div id="tut-focus" class="tut-step"><span class="tut-check"></span><span><strong>Focus Bridge</strong> · Hold <kbd>Shift</kbd> / <kbd>E</kbd></span></div>
+      </div>
+    </aside>
+
+    <!-- Ambient / Inner Monologue Whisper (top center) -->
+    <div id="whisper-banner" class="hidden"></div>
+
+    <!-- Act Card Intertitle -->
+    <div id="act-intertitle" class="hidden" aria-hidden="true">
+      <div id="intertitle-roman" class="intertitle-roman">ACT I</div>
+      <div id="intertitle-title" class="intertitle-title">The Quiet Static</div>
+      <div id="intertitle-sub" class="intertitle-sub"></div>
+    </div>
+
+    <!-- Cinematic Dialogue & Branching Choice Box -->
+    <section id="dialogue-box" class="hidden" aria-live="polite">
+      <div class="dialogue-inner">
+        <div class="dialogue-speaker-row">
+          <div id="dialogue-portrait" class="speaker-portrait" aria-hidden="true"></div>
+          <span id="dialogue-speaker" class="dialogue-speaker">Jovan</span>
+          <span id="dialogue-hint" class="dialogue-hint"></span>
+        </div>
+        <p id="dialogue-text" class="dialogue-text"></p>
+        <div id="dialogue-choices" class="dialogue-choices hidden"></div>
+      </div>
+    </section>
+
+    <!-- Title Screen Overlay (Live Animated World Behind It!) -->
+    <section id="title-screen" class="overlay-screen">
+      <div class="title-card">
+        <div class="title-eyebrow">A 2D STORY PLATFORMER</div>
+        <h1 class="title-main">Between the Drift</h1>
+        <p class="title-tagline">
+          When the world fractures into static, hold your breath.<br />
+          Focus the light. Find your way home.
+        </p>
+        <div class="title-actions">
+          <button id="btn-play" class="btn-primary" type="button">Begin Journey</button>
+          <button id="btn-continue" class="btn-secondary hidden" type="button">Continue</button>
+          <button id="btn-chapters" class="btn-ghost" type="button">Chapters</button>
+        </div>
+        <div class="controls-legend">
+          <span><kbd>←</kbd><kbd>→</kbd> Move</span>
+          <span><kbd>Space</kbd> / <kbd>W</kbd> Jump &times;2</span>
+          <span><kbd>Shift</kbd> / <kbd>E</kbd> Focus</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter Select Overlay -->
+    <section id="chapter-screen" class="overlay-screen hidden">
+      <div class="modal-card">
+        <h2 class="modal-title">Chapters of the Drift</h2>
+        <p class="modal-subtitle">Revisit any emotional crossing along Jovan's way back.</p>
+        <div id="chapter-list" class="chapter-list"></div>
+        <button id="btn-chapters-back" class="btn-ghost" type="button">Back</button>
+      </div>
+    </section>
+
+    <!-- Pause & Accessibility Menu -->
+    <section id="pause-screen" class="overlay-screen hidden">
+      <div class="modal-card">
+        <h2 class="modal-title">Take a Breath</h2>
+        <div class="pause-stats">
+          <span id="pause-act">Act I</span>
+          <span class="sep">&middot;</span>
+          <span id="pause-memories">0 / 10 Memories</span>
+        </div>
+        <div class="toggle-row">
+          <label for="toggle-voice">Voice Acting</label>
+          <input type="checkbox" id="toggle-voice" checked />
+        </div>
+        <p class="toggle-desc">Pre-recorded neural character voices for dialogue, memories, and epilogues.</p>
+        <div class="toggle-row">
+          <label for="toggle-calm">Calm Drift Assist</label>
+          <input type="checkbox" id="toggle-calm" />
+        </div>
+        <p class="toggle-desc">Slower Focus drain and longer recovery grace so every player can experience the story.</p>
+        <div class="slider-row">
+          <label for="slider-volume">Audio</label>
+          <input type="range" id="slider-volume" min="0" max="1" step="0.05" value="0.78" />
+        </div>
+        <div class="pause-actions">
+          <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+          <button id="btn-restart-act" class="btn-secondary" type="button">Restart Act</button>
+          <button id="btn-to-title" class="btn-ghost" type="button">Title Screen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinematic Full-Screen Ink Vortex Game Over Overlay -->
+    <section id="gameover-screen" class="overlay-screen vortex-gameover hidden" aria-live="polite">
+      <canvas id="vortex-canvas" aria-hidden="true"></canvas>
+      <div class="vortex-vignette" aria-hidden="true"></div>
+      <div id="gameover-card" class="modal-card gameover-card">
+        <div class="title-eyebrow gameover-eyebrow">PULLED INTO THE STATIC</div>
+        <p class="modal-subtitle gameover-sub">
+          The bad thoughts swallowed the path.<br />
+          Take a breath and try this Act again.
+        </p>
+        <div class="pause-actions">
+          <button id="btn-try-again" class="btn-primary gameover-btn" type="button">Try Again</button>
+          <button id="btn-gameover-title" class="btn-ghost" type="button">Title Screen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ending Epilogue Screen -->
+    <section id="ending-screen" class="overlay-screen hidden">
+      <div class="modal-card ending-card">
+        <div class="title-eyebrow">EPILOGUE</div>
+        <h2 id="ending-title" class="ending-title">Quiet Morning, Unedited</h2>
+        <p id="ending-body" class="ending-body"></p>
+        <div id="ending-stats" class="ending-stats"></div>
+        <div class="ending-memory-gallery" id="ending-memories"></div>
+        <div class="pause-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">Walk Again</button>
+          <button id="btn-ending-chapters" class="btn-ghost" type="button">Chapters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portrait Mobile Rotate Prompt -->
+    <div id="rotate-overlay" aria-live="polite">
+      <div class="rotate-card">
+        <div class="rotate-phone" aria-hidden="true"></div>
+        <div class="title-eyebrow">BEST IN LANDSCAPE</div>
+        <p class="rotate-text">Turn your device sideways to guide Jovan back to reality.</p>
+      </div>
+    </div>
+
+    <!-- Responsive Mobile / Foldable / Tablet Touch Controls -->
+    <div id="touch-controls" class="hidden" aria-hidden="true">
+      <div id="virtual-joystick" class="joy-base" aria-label="Move Joystick">
+        <div class="joy-arrows"><span>&#9664;</span><span>&#9654;</span></div>
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button id="touch-focus" class="touch-btn touch-focus" type="button">FOCUS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered classic scripts for 100% file:// and HTTP compatibility -->
+  <script src="js/story.js?v=80"></script>
+  <script src="js/voice-manifest.js?v=80"></script>
+  <script src="js/audio.js?v=77"></script>
+  <script src="js/art.js?v=81"></script>
+  <script src="js/levels.js?v=83"></script>
+  <script src="js/engine.js?v=83"></script>
+  <script src="js/main.js?v=79"></script>
+</body>
+</html>

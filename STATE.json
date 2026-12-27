@@ -1,0 +1,60 @@
+{
+  "project_name": "Jovan: Between the Drift",
+  "scope": "full-pod",
+  "platform": "web_html5_canvas_webaudio",
+  "targets": ["chromeos_googlebook", "intel_x86_64", "snapdragon_arm64", "macintosh", "tablets", "phones"],
+  "render_dimensions": ["2d"],
+  "active_pods": [
+    "pod_game_design",
+    "pod_narrative_creative",
+    "pod2_design_ui",
+    "pod_spatial_animation",
+    "pod_sound_media",
+    "pod3_architecture",
+    "pod4_core_eng",
+    "pod5_qa_clarity",
+    "pod6_build_security",
+    "cybersecurity_cert"
+  ],
+  "release_adapter": "none",
+  "status": "completed_certified",
+  "workspace_dir": "/storage/emulated/10/Documents/.gemini/antigravity/scratch/jovan-echoes-of-clarity",
+  "visual_direction": "Painterly luminous watercolor & neon-dusk ink (warm amber memories vs. fractured indigo void)",
+  "gameplay_style": "Full atmospheric 2D action-adventure platformer (exploration, focus/clarity mechanic, shifting biomes, dialogue choices)",
+  "decisions": [
+    {
+      "id": "D-001",
+      "pod": "intake",
+      "summary": "Platform confirmed as self-contained playable Web Game (HTML5 Canvas + procedural Web Audio API), zero external CDN dependencies so it works offline and instantly in any browser on desktop & mobile. Classic script tags under window.JovanGame namespace for 100% file:// and HTTP compatibility."
+    },
+    {
+      "id": "D-002",
+      "pod": "pod_game_design",
+      "summary": "Fixed 60Hz platforming physics (coyote 0.12s, jump buffer 0.13s, variable jump, double jump, 8-dir air dash, wall slide/jump, corner correction). Focus slows world to 0.34x and Jovan to 0.78x with 260px golden aura and 1.05s bridge linger grace. Resonance burst resets air charges and shatters Act IV anchor seals."
+    },
+    {
+      "id": "D-003",
+      "pod": "pod_narrative_creative",
+      "summary": "5 painterly watercolor & neon-dusk ink palettes across Acts I-V, Verlet 8-node scarf shifting from dusty coral to sunrise spun-gold, 6 rich Memory Fragments + 4 ambient echoes (10 total collectibles), 3 branching choices affecting warmth/courage/clarity, and 3 tailored epilogues."
+    },
+    {
+      "id": "D-004",
+      "pod": "pod_sound_media",
+      "summary": "Procedural Web Audio API engine with master compressor/limiter, 2.8s generated reverb IR, Focus low-pass sweep + stereo breath + heartbeat lub-dub, 5 unique Act progressions (Dm9 -> Cm9 -> Fmaj9 -> Em(add9) -> Amaj9), and lush non-fatiguing SFX."
+    }
+  ],
+  "changed_files": [
+    "index.html",
+    "css/style.css",
+    "js/story.js",
+    "js/audio.js",
+    "js/art.js",
+    "js/levels.js",
+    "js/engine.js",
+    "js/main.js",
+    "SPEC.md",
+    "STATE.json"
+  ],
+  "blockers": [],
+  "open_questions": []
+}
